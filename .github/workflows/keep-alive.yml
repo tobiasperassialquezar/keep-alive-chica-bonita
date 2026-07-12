@@ -1,0 +1,26 @@
+name: keep-alive
+
+# Mantém o backend da Chica Bonita (Render free) acordado, evitando o
+# "sleep" após ~15 min de inatividade. Bate numa rota leve (/health) que não
+# toca o banco. Repositório público → minutos do GitHub Actions são grátis.
+#
+# Observação: o agendador do GitHub pode atrasar alguns minutos em horários de
+# pico, e o GitHub DESATIVA workflows agendados após 60 dias sem atividade no
+# repositório (basta reativar na aba Actions, ou fazer um commit qualquer).
+
+on:
+  schedule:
+    - cron: "*/10 * * * *" # a cada 10 minutos
+  workflow_dispatch: {} # permite disparar manualmente pela aba Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health
+        run: |
+          echo "Pingando a API em $(date -u)..."
+          curl -fsS --max-time 90 --retry 3 --retry-delay 10 \
+            https://chica-bonita-api.onrender.com/health
+          echo ""
+          echo "OK"
